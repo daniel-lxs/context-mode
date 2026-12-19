@@ -36,17 +36,21 @@ describe("ADR-0020 plugins", () => {
       registerTool(factory) { search = factory; },
     });
     const ctx = { agentId: "main", workspaceDir: cwd, sessionId: "first" };
-    const text = "Shipment KESTREL arrived\n" + "Normal status\n".repeat(500);
+    const shipments = Array.from({ length: 300 }, (_, i) => "parcel" + (1000 + i));
+    const text = shipments.map((id) => "Shipment " + id + " arrived").join("\n");
     const result = { content: [{ type: "text", text }], details: { exitCode: 0 } };
     const event = { toolName: "exec", toolCallId: "run", args: { command: "report" }, cwd, result };
     const shortened = (await apply(event, ctx)).result;
     assert.deepEqual(shortened.details, result.details);
     const preview = shortened.content[0].text;
-    assert.ok(!preview.includes("KESTREL") && preview.length < text.length);
+    assert.ok(preview.length < text.length);
+    const omitted = shipments.find((id) => !preview.includes(id));
+    assert.ok(omitted, preview);
     const source = preview.split('source:"')[1].split('"')[0];
-    const lookup = async (chat) => (await search(chat).execute("lookup", { source, queries: ["KESTREL"] })).content[0].text;
-    assert.ok((await lookup(ctx)).includes("Shipment KESTREL arrived"));
-    assert.ok(!(await lookup({ ...ctx, sessionId: "second" })).includes("Shipment KESTREL arrived"));
+    const lookup = async (chat) => (await search(chat).execute("lookup", { source, queries: [omitted] })).content[0].text;
+    const line = "Shipment " + omitted + " arrived";
+    assert.ok((await lookup(ctx)).includes(line));
+    assert.ok(!(await lookup({ ...ctx, sessionId: "second" })).includes(line));
     assert.equal(await apply({ ...event, toolName: "read", args: { offset: 200 } }, ctx), undefined);
     assert.equal(await apply({ ...event, isError: true }, ctx), undefined);
   });
