@@ -19,7 +19,7 @@ import { ownCallRow } from "../core/journal/append.ts";
 import { journalWriter } from "../core/journal/writer.ts";
 import { installExitGuard, requestDrain, type RequestDrain } from "../core/lifecycle/exit.ts";
 import { resolveConfigDir } from "../core/project/config-dir.ts";
-import { resolveProject, resolveProjectFrom } from "../core/project/resolve.ts";
+import { resolveMcpProject, resolveProject } from "../core/project/resolve.ts";
 import { unsupportedHostOf } from "../core/ops/unsupported-host.ts";
 import { retentionPlan, sweepDeadProjects } from "../core/store/cleanup.ts";
 import { closeDb, openDb } from "../core/store/db.ts";
@@ -401,7 +401,7 @@ export async function startServer(argv: string[], env: NodeJS.ProcessEnv): Promi
         // D-1458-ZED-CWD-1: a known MCP-only host (UNSUPPORTED_HOSTS, e.g. Zed) has no --agent; its project is the spawn folder.
         if (agent === undefined && unsupportedHostOf({ clientName: server.server.getClientVersion()?.name }) === undefined) throw new CtxError("NO_PROJECT", { kind: "--agent" });
         const src = { env, argv: callArgv, cwd: cwdOf(), piCwd: piCwdOf() };
-        project ??= agent === undefined ? resolveProjectFrom("spawn-cwd", "gemini", src) : resolveProject(agent, src);
+        project ??= agent === undefined ? resolveMcpProject(src) : resolveProject(agent, src);
         return project;
       };
       const ctx: ToolContext = {

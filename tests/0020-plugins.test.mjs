@@ -3,6 +3,7 @@
 
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
+import openclaw from "../src/entries/openclaw/index.mjs";
 import * as opencodePlugin from "../src/entries/opencode.ts";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readdirSync, readlinkSync, rmSync, realpathSync, readFileSync, writeFileSync } from "node:fs";
@@ -20,6 +21,36 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 // Serial: opencode-ported, pi-ops-ported and pi-search-whole-line set process.env.HOME in before()/after(); a concurrent describe would see the wrong HOME.
 describe("ADR-0020 plugins", () => {
+  test("OpenClaw shortens large results and lets only the originating chat retrieve omitted text", async (t) => {
+    const cwd = mkdtempSync(join(tmpdir(), "cm-openclaw-"));
+    const old = process.env.CONTEXT_MODE_DATA_DIR;
+    process.env.CONTEXT_MODE_DATA_DIR = cwd;
+    t.after(() => {
+      if (old === undefined) delete process.env.CONTEXT_MODE_DATA_DIR;
+      else process.env.CONTEXT_MODE_DATA_DIR = old;
+      rmSync(cwd, { recursive: true, force: true });
+    });
+    let apply, search;
+    openclaw.register({
+      registerAgentToolResultMiddleware(handler) { apply = handler; },
+      registerTool(factory) { search = factory; },
+    });
+    const ctx = { agentId: "main", workspaceDir: cwd, sessionId: "first" };
+    const text = "Shipment KESTREL arrived\n" + "Normal status\n".repeat(500);
+    const result = { content: [{ type: "text", text }], details: { exitCode: 0 } };
+    const event = { toolName: "exec", toolCallId: "run", args: { command: "report" }, cwd, result };
+    const shortened = (await apply(event, ctx)).result;
+    assert.deepEqual(shortened.details, result.details);
+    const preview = shortened.content[0].text;
+    assert.ok(!preview.includes("KESTREL") && preview.length < text.length);
+    const source = preview.split('source:"')[1].split('"')[0];
+    const lookup = async (chat) => (await search(chat).execute("lookup", { source, queries: ["KESTREL"] })).content[0].text;
+    assert.ok((await lookup(ctx)).includes("Shipment KESTREL arrived"));
+    assert.ok(!(await lookup({ ...ctx, sessionId: "second" })).includes("Shipment KESTREL arrived"));
+    assert.equal(await apply({ ...event, toolName: "read", args: { offset: 200 } }, ctx), undefined);
+    assert.equal(await apply({ ...event, isError: true }, ctx), undefined);
+  });
+
   describe("ADR-0020 opencode plugin", () => {
     // Spec: docs/architecture/modules/12-plugins.md, §1a nativeTools filtering (DECISIONS-r9 R4).
     // 14a: opencode-v2-plugin-api (#1199) default export has id + setup; opencode2-plugin-dual-export

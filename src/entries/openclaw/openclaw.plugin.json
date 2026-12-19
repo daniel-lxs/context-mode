@@ -1,0 +1,13 @@
+{
+  "id": "context-mode",
+  "name": "Context Mode",
+  "description": "Shorten large command and file results and search the original text in this chat.",
+  "categories": ["developer-tools"],
+  "activation": { "onStartup": true },
+  "contracts": {
+    "agentToolResultMiddleware": ["openclaw"],
+    "tools": ["ctx_search"]
+  },
+  "toolMetadata": { "ctx_search": { "profiles": ["coding", "messaging"] } },
+  "configSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+}

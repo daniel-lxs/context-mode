@@ -163,6 +163,11 @@ export function resolveProject(agent: AgentId, src: ProjectSourceInput): Project
   return resolveProjectFrom(sourceOf(agent), agent, src);
 }
 
+/** Hosts without a setup adapter share the server's workspace and storage convention. */
+export function resolveMcpProject(src: ProjectSourceInput): ProjectContext {
+  return resolveProjectFrom("spawn-cwd", "gemini", src);
+}
+
 /** D-1458-ZED-CWD-1: resolve from one named source kind. A known MCP-only host with no --agent (Zed) uses "spawn-cwd" and
  *  the spawn-cwd agent row "gemini" for the journal agent column (ctx_doctor still names the host from clientInfo). */
 export function resolveProjectFrom(source: ProjectSourceKind, agent: AgentId, src: ProjectSourceInput): ProjectContext {

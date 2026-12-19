@@ -19,6 +19,7 @@ node_modules/
 release-out/
 src/prompt/_generated.ts
 packages/*/dist/
+src/entries/openclaw/dist/
 *.tsbuildinfo
 .DS_Store
 /tmp/

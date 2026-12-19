@@ -2,7 +2,7 @@
 
 **A free, local plugin for 11 coding agents. It keeps tool output out of your agent's context window and keeps all usage data on your machine. The plugin is free forever.**
 
-**Modified fork.** [Connect OpenClaw through MCP](docs/install/README.md#openclaw-through-mcp). For other agents, read [install.md](install.md).
+**Modified fork.** [Connect OpenClaw](docs/install/README.md#openclaw-middleware). For other agents, read [install.md](install.md).
 
 [![npm downloads](https://img.shields.io/npm/dt/context-mode?label=npm%20downloads)](https://www.npmjs.com/package/context-mode) [![GitHub stars](https://img.shields.io/github/stars/mksglu/context-mode?style=flat&color=yellow)](https://github.com/mksglu/context-mode) [![Discord](https://img.shields.io/discord/1478479412700909750?label=Discord&logo=discord&color=5865f2)](https://discord.gg/DCN9jUgN5v) [![License: ELv2](https://img.shields.io/badge/License-ELv2-blue.svg)](LICENSE)
 
