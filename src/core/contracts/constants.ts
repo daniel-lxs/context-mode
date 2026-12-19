@@ -843,7 +843,7 @@ export function D3_DETAIL(parts: readonly string[]): string { return `wrong: ${p
 // D-DOC-D3-SCOPE-1: two or more live installs and none is the one Claude Code runs for this project.
 export function D3_ROOT_DETAIL(paths: readonly string[]): string { return `pick one install for this project: ${paths.join(D3_PART_JOIN)}`; }
 // D-UNSUPPORTED-HOSTS-1 (owner: "Sadece Antigravity icin degil desteklemediklerimize desteklemiyoruz diye desin"; #1340 first case).
-// Hosts that 1.x supported and 2.0 does not. Every field comes from v1.0.169 (src/adapters/client-map.ts, detect.ts), not a guess.
+// Hosts that 1.x supported and 2.0 does not. Sources include v1.0.169 detection and the live MCP clients named below.
 // clientNames: MCP clientInfo.name, lower case. envVars: set by the host itself. pluginPaths: dir segments a plugin bundle sits in.
 // configDirs: the host's home dirs (data for the docs; a dir alone never proves the host runs, so detection ignores it).
 export interface UnsupportedHost { id: string; name: string; clientNames: readonly string[]; envVars: readonly string[]; pluginPaths: readonly (readonly string[])[]; configDirs: readonly string[]; binaries: readonly string[]; source: string; }
@@ -854,8 +854,8 @@ export const UNSUPPORTED_HOSTS: readonly UnsupportedHost[] = Object.freeze([
     configDirs: [".gemini/antigravity", ".gemini/antigravity-cli", ".gemini/config"], binaries: ["agy"], source: "v1.0.169:src/adapters/client-map.ts:15-17; detect.ts:156,481-483; #1340" }),
   unsupported({ id: "cursor", name: "Cursor", clientNames: ["cursor-vscode"], envVars: ["CURSOR_TRACE_ID", "CURSOR_CLI", "CURSOR_CWD"],
     pluginPaths: [], configDirs: [".cursor"], binaries: [], source: "v1.0.169:src/adapters/client-map.ts:18; detect.ts:163-165,584" }),
-  unsupported({ id: "openclaw", name: "OpenClaw", clientNames: [], envVars: [],
-    pluginPaths: [], configDirs: [".openclaw"], binaries: [], source: "v1.0.169:src/adapters/detect.ts:252,575 (the runtime sets no env var)" }),
+  unsupported({ id: "openclaw", name: "OpenClaw", clientNames: ["openclaw-bundle-mcp"], envVars: [],
+    pluginPaths: [], configDirs: [".openclaw"], binaries: [], source: "openclaw:src/agents/agent-bundle-mcp-runtime.ts (clientInfo.name)" }),
   unsupported({ id: "kimi", name: "Kimi Code", clientNames: ["kimi-code", "kimi"], envVars: [],
     pluginPaths: [], configDirs: [".kimi-code"], binaries: ["kimi"], source: "v1.0.169:src/adapters/client-map.ts:42-44; detect.ts:567; adapters/kimi/index.ts:127" }),
   unsupported({ id: "kilo", name: "Kilo Code", clientNames: ["kilo code"], envVars: ["KILO", "KILO_PID"],

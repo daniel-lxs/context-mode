@@ -185,3 +185,27 @@ The first run failed, and the failures were real defects. All four are fixed and
 | Install-docs checker had no rule for CLI flags or page content | D-INST-4 |
 
 Open: Kiro, VS Code and ZCode were not installed, so their rows prove the config entry and handshake only. No logged-in agent session fired a hook. Evidence: [CLI report](https://github.com/mksglu/context-mode/blob/274600e2ffab843e89c1dfa09b0d649e650c962f/docs/v2/CLI-REPORT.md), [engine tests](../../tests/0019-setup-engine.test.mjs), [manifest tests](../../tests/0018-build.test.mjs) ("ADR-0018 build: manifests").
+
+## OpenClaw through MCP
+
+This fork lets the built-in OpenClaw runtime use Context Mode to process files and search indexed results. OpenClaw still handles ordinary reads and compaction. The model decides when to use these tools. The hook installer and its doctor checks still list OpenClaw as unsupported.
+
+Use a trusted, single-workspace profile. The server runs code with your account's permissions, independently of OpenClaw's shell approvals. Its working directory stays fixed across chats and its index is shared within the project.
+
+With Node 24.15.0 or later, run these commands from the root of this fork.
+
+```sh
+npm install
+npm run build:release
+server="$PWD/release-out/server.mjs"
+```
+
+In the same shell, change to your OpenClaw workspace. With the Gateway stopped, register the server and check that OpenClaw can reach it.
+
+```sh
+openclaw mcp add context-mode --command node --arg "$server" --cwd "$PWD" \
+  --include ctx_execute,ctx_index,ctx_search
+openclaw mcp doctor context-mode --probe
+```
+
+Start the Gateway and ask in a new chat, “Use ctx_execute to print the working directory.” Check that it matches your workspace. Keep the build in place while connected. Run `openclaw mcp unset context-mode` to disconnect.
